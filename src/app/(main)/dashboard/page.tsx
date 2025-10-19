@@ -43,9 +43,9 @@ export default function DashboardPage() {
   const [developer, setDeveloper] = useState("");
 
   const [isSyncing, setIsSyncing] = useState(false);
-  const [isGeneratingPlayers, startGeneratingPlayers] = useTransition();
+  const [isGeneratingBot, startGeneratingBot] = useTransition();
   const [isGeneratingTips, startGeneratingTips] = useTransition();
-  const [profileDescription, setProfileDescription] = useState("");
+  const [botBehavior, setBotBehavior] = useState("");
   const [strategicTips, setStrategicTips] = useState<string[]>([]);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [tipsError, setTipsError] = useState<string | null>(null);
@@ -78,15 +78,14 @@ export default function DashboardPage() {
     }, 1500);
   };
 
-  const handleGeneratePlayers = () => {
+  const handleGenerateBot = () => {
     if (!selectedGame) return;
-    startGeneratingPlayers(async () => {
+    startGeneratingBot(async () => {
       setGenerationError(null);
       setAiPlayers([]);
       const result = await getAIPlayerProfiles({
         gameName: selectedGame,
-        numberOfProfiles: 3,
-        profileDescription,
+        botBehavior,
       });
       if (result.success) {
         setAiPlayers(result.profiles);
@@ -198,39 +197,37 @@ export default function DashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Users /> AI Player Generation
+              <Bot /> AI Gameplay Bot
             </CardTitle>
             <CardDescription>
-              Create unique AI opponents or teammates for {selectedGame || "your game"}.
+              Create a bot to automate gameplay and grind resources for you in {selectedGame || "your game"}.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="profile-desc">Player Style (Optional)</Label>
+              <Label htmlFor="bot-behavior">Bot Behavior (Optional)</Label>
               <Textarea
-                id="profile-desc"
-                placeholder="e.g., 'Aggressive rush style', 'Defensive turtle', 'Unpredictable wildcard'"
-                value={profileDescription}
-                onChange={(e) => setProfileDescription(e.target.value)}
+                id="bot-behavior"
+                placeholder="e.g., 'Grind for gold in the first level', 'Focus on completing daily quests', 'Automatically farm crafting materials'"
+                value={botBehavior}
+                onChange={(e) => setBotBehavior(e.target.value)}
                 rows={2}
               />
             </div>
             <Button
-              onClick={handleGeneratePlayers}
-              disabled={isGeneratingPlayers || !selectedGame}
+              onClick={handleGenerateBot}
+              disabled={isGeneratingBot || !selectedGame}
             >
-              {isGeneratingPlayers ? (
+              {isGeneratingBot ? (
                 <Loader className="animate-spin" />
               ) : (
                 <Sparkles />
               )}
-              Generate AI Players
+              Generate AI Bot
             </Button>
 
-            {isGeneratingPlayers && (
+            {isGeneratingBot && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <Skeleton className="h-48 rounded-lg" />
-                <Skeleton className="h-48 rounded-lg" />
                 <Skeleton className="h-48 rounded-lg" />
               </div>
             )}
@@ -242,7 +239,7 @@ export default function DashboardPage() {
                  </Alert>
             )}
 
-            {!isGeneratingPlayers && aiPlayers.length > 0 && (
+            {!isGeneratingBot && aiPlayers.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in-50 duration-500">
                 {aiPlayers.map((player) => (
                   <AIPlayerCard key={player.name} player={player} />

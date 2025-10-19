@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { AIPlayerProfile } from "@/lib/types";
-import { User } from "lucide-react";
+import { Bot } from "lucide-react";
 
 interface AIPlayerCardProps {
   player: AIPlayerProfile;
@@ -19,7 +19,7 @@ export default function AIPlayerCard({ player }: AIPlayerCardProps) {
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <User className="text-primary" /> {player.name}
+          <Bot className="text-primary" /> {player.name}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col gap-4">
@@ -28,7 +28,7 @@ export default function AIPlayerCard({ player }: AIPlayerCardProps) {
           <p className="text-sm">{player.description}</p>
         </div>
         <div>
-          <h4 className="font-semibold text-sm mb-1 text-muted-foreground">Strategy</h4>
+          <h4 className="font-semibold text-sm mb-1 text-muted-foreground">Grinding Strategy</h4>
           <p className="text-sm">{player.strategy}</p>
         </div>
       </CardContent>
