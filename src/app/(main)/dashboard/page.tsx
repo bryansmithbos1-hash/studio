@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useTransition, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -8,13 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useAppContext } from "@/context/app-context";
 import { useToast } from "@/hooks/use-toast";
@@ -27,13 +20,12 @@ import {
   Users,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getAIPlayerProfiles, getStrategicTips } from "@/app/actions";
 import AIPlayerCard from "@/components/ai-player-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-const games = ["Stratego Prime", "Galaxy Siege", "Dungeon Quest"];
 
 export default function DashboardPage() {
   const {
@@ -47,6 +39,9 @@ export default function DashboardPage() {
   } = useAppContext();
   const { toast } = useToast();
 
+  const [gameTitle, setGameTitle] = useState("Stratego Prime");
+  const [developer, setDeveloper] = useState("");
+
   const [isSyncing, setIsSyncing] = useState(false);
   const [isGeneratingPlayers, startGeneratingPlayers] = useTransition();
   const [isGeneratingTips, startGeneratingTips] = useTransition();
@@ -54,6 +49,16 @@ export default function DashboardPage() {
   const [strategicTips, setStrategicTips] = useState<string[]>([]);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [tipsError, setTipsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (gameTitle) {
+      const gameName = developer ? `${gameTitle} by ${developer}` : gameTitle;
+      setSelectedGame(gameName);
+    } else {
+      setSelectedGame(null);
+    }
+  }, [gameTitle, developer, setSelectedGame]);
+
 
   const handleSync = () => {
     setIsSyncing(true);
@@ -118,6 +123,20 @@ export default function DashboardPage() {
     });
   };
 
+  const handleGameTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setGameTitle(e.target.value);
+    setGameState(null);
+    setAiPlayers([]);
+    setStrategicTips([]);
+  }
+
+  const handleDeveloperChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setDeveloper(e.target.value);
+    setGameState(null);
+    setAiPlayers([]);
+    setStrategicTips([]);
+  }
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -131,32 +150,27 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle>Game Setup</CardTitle>
             <CardDescription>
-              Select your game and sync your progress.
+              Enter your game and sync your progress.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Select Game</Label>
-              <Select
-                value={selectedGame || ""}
-                onValueChange={(value) => {
-                  setSelectedGame(value);
-                  setGameState(null);
-                  setAiPlayers([]);
-                  setStrategicTips([]);
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a game..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {games.map((game) => (
-                    <SelectItem key={game} value={game}>
-                      {game}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label htmlFor="game-title">Game Title</Label>
+              <Input
+                id="game-title"
+                placeholder="e.g., Stratego Prime"
+                value={gameTitle}
+                onChange={handleGameTitleChange}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="developer">Developer (Optional)</Label>
+              <Input
+                id="developer"
+                placeholder="e.g., Hasbro"
+                value={developer}
+                onChange={handleDeveloperChange}
+              />
             </div>
             <Button
               onClick={handleSync}
